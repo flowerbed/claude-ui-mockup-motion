@@ -1,0 +1,7 @@
+{
+  "name": "claude-ui-mockup-motion",
+  "owner": { "name": "AI Samson" },
+  "plugins": [
+    { "name": "ui-mockup-motion", "source": "./", "description": "Animated UI mockups (AI chat, browser, terminal, phone) for tech tutorial videos, rendered to video." }
+  ]
+}

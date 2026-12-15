@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="ui-kit.css">
+<script src="mg.js"></script>
+<script src="ui-kit.js"></script>
+<style>
+  :root[data-theme="dark"] { --win: #0f1117; --chrome: #171a21; --term-fg: #d7dce5; --term-dim: #6b7385; }
+  :root[data-theme="light"] { --term-fg: #1f2533; --term-dim: #8a91a0; }
+  :root { --green: #3ddc84; --red: #ff6b6b; --yellow: #f5c451; --blue: #5ab0ff; --cyan: #4fd6e0; --magenta: #d68bff; }
+  :root[data-theme="light"] { --green: #15a35a; --red: #dc3545; --yellow: #b7791f; --blue: #2563eb; --cyan: #0e9fae; --magenta: #a34fd6; }
+  .term { position: absolute; inset: 0; padding: 26px 34px; font-family: var(--mono); color: var(--term-fg); overflow: hidden; }
+  .scr { position: absolute; left: 34px; right: 34px; top: 26px; }
+    .ln.cmd + .ln, .ln.gap { }
+  .ln.cmd:not(:first-child) { margin-top: 12px; }
+  .ln { white-space: pre-wrap; word-break: break-word; min-height: 1.6em; }
+  .prompt-path { color: var(--accent); font-weight: 600; }
+  .prompt-sym { color: var(--green); font-weight: 700; }
+  .branch { color: var(--magenta); }
+  .c-green { color: var(--green); } .c-red { color: var(--red); } .c-yellow { color: var(--yellow); } .c-blue { color: var(--blue); }
+  .c-cyan { color: var(--cyan); } .c-magenta { color: var(--magenta); } .c-dim { color: var(--term-dim); } .c-bold { font-weight: 700; } .c-accent { color: var(--accent); }
+  .blk { display: inline-block; width: .6em; height: 1.2em; vertical-align: -0.22em; background: var(--term-fg); opacity: .85; }
+  .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(80% 60% at 50% 0%, var(--accent-soft), transparent 70%); }
+  .pbar { display: inline-block; height: .62em; vertical-align: 0.02em; border-radius: 99px; background: var(--faint); overflow: hidden; margin: 0 .3em; }
+  .pbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-ink), var(--accent)); box-shadow: 0 0 12px var(--accent-mid); }
+  .bar-fill { color: var(--accent); } .bar-empty { color: var(--term-dim); opacity: .5; }
+</style></head>
+<body>
+<script>
+(function () {
+  const S = UI.S;
+  const ui = UI.init({ theme: 'dark' });
+  const esc = UI.esc;
+  const fs = S.fontSize || 23;
+  const { win, body } = UI.makeWindow(ui.cam, { width: 1320, height: 780, title: S.title || 'zsh — ~/project' });
+  body.innerHTML = `<div class="term" style="font-size:${fs}px;line-height:1.6">${ui.theme === 'dark' ? '<div class="glow"></div>' : ''}<div class="scr" id="scr"></div></div>`;
+  const scr = body.querySelector('#scr'), term = body.querySelector('.term');
+
+  // [green]text[/] style markup
+  function markup(s) {
+    // supports nesting: [green][bold]text[/][/]
+    const parts = String(s).split(/(\[(?:green|red|yellow|blue|cyan|magenta|dim|bold|accent)\]|\[\/\])/);
+    let out = '', depth = 0;
+    for (const p of parts) {
+      const m = p.match(/^\[(green|red|yellow|blue|cyan|magenta|dim|bold|accent)\]$/);
+      if (m) { out += `<span class="c-${m[1]}">`; depth++; }
+      else if (p === '[/]') { if (depth) { out += '</span>'; depth--; } }
+      else out += esc(p);
+    }
+    return out + '</span>'.repeat(depth);
+  }
+  const lineHTML = l => typeof l === 'string' ? markup(l) : `<span class="c-${l.color || 'plain'}">${markup(l.text || '')}</span>`;
+  const promptHTML = () => {
+    const p = S.prompt != null ? S.prompt : '~/project';
+    return `<span class="prompt-path">${esc(p)}</span>${S.branch ? ` <span class="branch">(${esc(S.branch)})</span>` : ''} <span class="prompt-sym">${esc(S.symbol || '❯')}</span> `;
+  };
+
+  const events = (S.events || S.script || []).map(e => Object.assign({}, e));
+  const CPS = S.typeSpeed || 17;
+  const SPIN = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+  const sched = UI.schedule(events, (ev, st) => {
+    const seed = events.indexOf(ev) + 11;
+    if (ev.type === 'cmd') { ev._seed = seed; ev._typeEnd = st + UI.typeDur(ev.text || '', ev.typeSpeed || CPS, seed); ev._enter = ev._typeEnd + 0.3; return ev._enter - st + 0.1; }
+    if (ev.type === 'out') { const n = (ev.lines || [ev.text]).length; ev._iv = ev.interval != null ? ev.interval : 0.07; return n * ev._iv; }
+    if (ev.type === 'spin') return ev.dur || 1.8;
+    if (ev.type === 'progress') return (ev.dur || 2) + 0.1;
+    if (ev.type === 'pause') return ev.dur || 1;
+    if (ev.type === 'clear') return 0.1;
+    return 0;
+  }, { start: 1.0, gap: 0.35 });
+  const duration = sched.duration;
+  const camCfg = UI.cameraSetup(sched.byId);
+
+  function renderAt(t) {
+    const lines = []; let lastCmdIdle = true;
+    let clearIdx = -1;
+    events.forEach((ev, i) => { if (ev.type === 'clear' && t >= ev._start) clearIdx = i; });
+    let idle = true;
+    events.forEach((ev, i) => {
+      if (i <= clearIdx || t < ev._start) return;
+      const tid = ev.id ? ` data-target="${esc(ev.id)}"` : '';
+      if (ev.type === 'cmd') {
+        const r = UI.typed(t, ev._start, ev.text || '', ev.typeSpeed || CPS, ev._seed);
+        const typing = t < ev._enter;
+        lines.push(`<div class="ln cmd"${tid}>${promptHTML()}${markup(r.str)}${typing ? `<span class="blk" style="opacity:${UI.blink(t, !r.done) ? .85 : 0}"></span>` : ''}</div>`);
+        if (typing) idle = false;
+      } else if (ev.type === 'out') {
+        (ev.lines || [ev.text]).forEach((l, k) => {
+          const at = ev._start + k * ev._iv; if (t < at) return;
+          const o = mg.clamp((t - at) / 0.12);
+          lines.push(`<div class="ln"${k === 0 ? tid : ''} style="opacity:${o};transform:translateX(${(1 - o) * -6}px)">${lineHTML(l)}</div>`);
+        });
+      } else if (ev.type === 'spin') {
+        const done = t >= ev._end;
+        if (!done) { idle = false; lines.push(`<div class="ln"${tid}><span class="c-accent">${SPIN[Math.floor((t - ev._start) * 12) % SPIN.length]}</span> ${markup(ev.text || 'Working…')}<span class="c-dim">${'.'.repeat(1 + Math.floor((t - ev._start) * 3) % 3)}</span></div>`); }
+        else {
+          const fail = ev.fail; const k = mg.prog(t, ev._end, 0.3, 'outBack');
+          lines.push(`<div class="ln"${tid}><span class="c-${fail ? 'red' : 'green'}" style="display:inline-block;transform:scale(${mg.lerp(.4, 1, k)})">${fail ? '✗' : '✓'}</span> ${markup(ev.done || ev.text || 'Done')}${ev.time !== false ? ` <span class="c-dim">${esc(ev.time || ((ev.dur || 1.8).toFixed(1) + 's'))}</span>` : ''}</div>`);
+        }
+      } else if (ev.type === 'progress') {
+        const d = ev.dur || 2; const p = mg.ease.inOutQuad(mg.clamp((t - ev._start) / d));
+        const W = ev.width || 28; const f = Math.round(p * W);
+        if (p < 1) idle = false;
+        lines.push(`<div class="ln"${tid}>${markup(ev.text || 'Downloading')} <span class="pbar" style="width:${W * 0.6}em"><i style="width:${(p * 100).toFixed(2)}%"></i></span> <span class="${p >= 1 ? 'c-green' : 'c-dim'}">${Math.round(p * 100)}%</span></div>`);
+      }
+    });
+    // idle prompt with blinking block cursor once everything has run
+    const busy = events.some(ev => ev.type !== 'pause' && t >= ev._start && t < ev._end && ev.type !== 'out') || !idle;
+    const nextCmd = events.find(ev => ev.type === 'cmd' && t < ev._start);
+    const lastEv = events.filter(ev => t >= ev._start).pop();
+    const showIdle = !busy && (!lastEv || lastEv.type !== 'cmd' || t >= lastEv._enter) && S.idlePrompt !== false;
+    if (showIdle && (!lastEv || t >= lastEv._end)) lines.push(`<div class="ln cmd">${promptHTML()}<span class="blk" style="opacity:${UI.blink(t, false) ? .85 : 0}"></span></div>`);
+    scr.innerHTML = lines.join('');
+  }
+  const measure = () => Math.max(0, scr.scrollHeight - (term.clientHeight - 52));
+
+  window.MG = {
+    duration,
+    seek(t) {
+      ui.cam.style.transform = 'none'; win.style.transform = 'none';
+      const sc = UI.smoothScroll(t, renderAt, measure);
+      scr.style.transform = `translateY(${-sc}px)`;
+      UI.applyCamera(t, duration, ui.cam, camCfg, name => UI.centerOf(UI.findTarget(win, name)));
+      UI.windowMotion(win, t, duration);
+    }
+  };
+})();
+</script>
+</body></html>

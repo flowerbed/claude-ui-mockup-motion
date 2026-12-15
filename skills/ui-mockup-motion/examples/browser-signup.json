@@ -1,0 +1,194 @@
+{
+  "template": "browser",
+  "theme": "light",
+  "accent": "#2563eb",
+  "pages": [
+    {
+      "url": "northwind.app",
+      "title": "Northwind \u2014 AI workspace",
+      "blocks": [
+        {
+          "kind": "nav",
+          "brand": "Northwind",
+          "items": [
+            "Product",
+            "Pricing",
+            "Docs"
+          ],
+          "cta": "Sign up"
+        },
+        {
+          "kind": "hero",
+          "eyebrow": "New \u00b7 Agents 2.0",
+          "title": "Your docs, answered instantly",
+          "subtitle": "Connect your knowledge base and ask questions in plain English.",
+          "button": "Start free",
+          "secondary": "Watch demo",
+          "image": true
+        },
+        {
+          "kind": "cards",
+          "title": "Why teams switch",
+          "items": [
+            {
+              "title": "Instant answers",
+              "text": "Search every doc, ticket and wiki in one place."
+            },
+            {
+              "title": "Private by default",
+              "text": "Your data never leaves your workspace."
+            },
+            {
+              "title": "Works everywhere",
+              "text": "Slack, browser and desktop in one click."
+            }
+          ]
+        },
+        {
+          "kind": "footer"
+        }
+      ]
+    },
+    {
+      "url": "northwind.app/ask",
+      "title": "Ask \u2014 Northwind",
+      "blocks": [
+        {
+          "kind": "nav",
+          "brand": "Northwind",
+          "items": [
+            "Home",
+            "Sources",
+            "Settings"
+          ],
+          "cta": "Upgrade"
+        },
+        {
+          "kind": "input",
+          "id": "search",
+          "placeholder": "Ask anything about your docs\u2026",
+          "button": "Ask"
+        },
+        {
+          "kind": "list",
+          "title": "Top sources",
+          "items": [
+            {
+              "title": "Onboarding handbook",
+              "text": "Updated 2 hours ago",
+              "badge": "98% match"
+            },
+            {
+              "title": "Security policy v3",
+              "text": "Updated yesterday",
+              "badge": "91% match"
+            },
+            {
+              "title": "Q3 roadmap",
+              "text": "Updated last week",
+              "badge": "84% match"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "northwind.app/ask?q=reset-api-key",
+      "title": "Answer \u2014 Northwind",
+      "blocks": [
+        {
+          "kind": "nav",
+          "brand": "Northwind",
+          "items": [
+            "Home",
+            "Sources",
+            "Settings"
+          ],
+          "cta": "Upgrade"
+        },
+        {
+          "kind": "text",
+          "id": "answer",
+          "title": "Resetting your API key",
+          "text": [
+            "Open Settings \u2192 API, click Regenerate key, then confirm. The old key stops working immediately, so update any apps that use it.",
+            "Source: Security policy v3, section 4.2"
+          ]
+        },
+        {
+          "kind": "stats",
+          "items": [
+            {
+              "value": "0.8s",
+              "label": "Answer time"
+            },
+            {
+              "value": "3",
+              "label": "Sources checked"
+            },
+            {
+              "value": "98%",
+              "label": "Confidence"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "url",
+      "text": "northwind.app",
+      "page": 0
+    },
+    {
+      "type": "move",
+      "target": "hero-button"
+    },
+    {
+      "type": "scroll",
+      "by": 520,
+      "dur": 1.2
+    },
+    {
+      "type": "scroll",
+      "to": 0,
+      "dur": 0.9
+    },
+    {
+      "type": "click",
+      "id": "cta",
+      "target": "hero-button",
+      "navigate": 1
+    },
+    {
+      "type": "click",
+      "target": "search"
+    },
+    {
+      "type": "type",
+      "text": "How do I reset my API key?"
+    },
+    {
+      "type": "click",
+      "id": "ask",
+      "target": "search-button",
+      "navigate": 2
+    }
+  ],
+  "camera": [
+    {
+      "at": "ask",
+      "offset": -2.6,
+      "zoom": 1.4,
+      "target": "search",
+      "dur": 1.4
+    },
+    {
+      "at": "ask",
+      "offset": 0.3,
+      "reset": true,
+      "dur": 1.0
+    }
+  ]
+}

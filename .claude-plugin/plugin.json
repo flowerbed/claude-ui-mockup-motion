@@ -1,0 +1,8 @@
+{
+  "name": "ui-mockup-motion",
+  "version": "1.0.0",
+  "description": "Animated, unbranded UI mockups for tech and AI tutorial videos: an AI chat that streams its reply, a browser with cursor clicks, a terminal with spinners, and phone notifications. Rendered to MP4, alpha MOV or GIF.",
+  "author": { "name": "AI Samson" },
+  "license": "MIT",
+  "keywords": ["motion-graphics", "ui-mockup", "chat", "terminal", "browser", "phone", "animation", "video", "tutorial", "b-roll"]
+}

@@ -1,0 +1,16 @@
+{
+  "template": "chat",
+  "title": "Assistant",
+  "theme": "dark",
+  "accent": "#f97316",
+  "model": "Assistant",
+  "badge": "Code",
+  "history": ["Fix flaky test", "Python retry helper", "Explain async/await", "Docker compose setup"],
+  "events": [
+    { "type": "user", "text": "Write a Python retry decorator with exponential backoff" },
+    { "type": "assistant", "id": "code", "think": 1.0, "speed": 40, "text": "Here's a small, dependency-free version:\n\n```\ndef retry(times=3, base=0.5):\n    def wrap(fn):\n        def inner(*a, **kw):\n            for i in range(times):\n                try:\n                    return fn(*a, **kw)\n                except Exception:\n                    time.sleep(base * 2 ** i)\n            return fn(*a, **kw)\n        return inner\n    return wrap\n```\n\nIt waits **0.5s, 1s, 2s** between attempts, then makes one final try." },
+    { "type": "user", "text": "Nice, thanks!" },
+    { "type": "assistant", "think": 0.6, "text": "Happy to help. Add `@retry()` above any flaky function." }
+  ],
+  "camera": [ { "at": "code", "offset": 1.6, "zoom": 1.25, "target": "code", "dur": 1.8 }, { "at": "code", "offset": 6.2, "reset": true, "dur": 1.2 } ]
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="ui-kit.css">
+<script src="mg.js"></script>
+<script src="ui-kit.js"></script>
+<style>
+  .app { position: absolute; inset: 0; display: flex; background: var(--win); }
+  .side { width: 268px; flex: none; background: var(--win2); border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .newchat { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--win); box-shadow: 0 0 0 1px var(--line); margin-bottom: 14px; }
+  .newchat b { width: 22px; height: 22px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 16px; line-height: 1; }
+  .side h6 { margin: 10px 10px 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .side .it { padding: 9px 10px; border-radius: 9px; font-size: 14.5px; color: var(--text); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side .it.on { background: var(--faint); opacity: 1; font-weight: 500; }
+  .side .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 14px; color: var(--muted); }
+  .side .me i { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f472b6); display: block; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+  .head { height: 62px; flex: none; display: flex; align-items: center; padding: 0 26px; gap: 10px; border-bottom: 1px solid var(--line); }
+  .model { font-size: 16px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .model small { font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 8px; border-radius: 99px; }
+  .view { flex: 1; position: relative; overflow: hidden; }
+  .thread { position: absolute; left: 0; right: 0; top: 0; padding: 34px 0 40px; }
+  .col { width: min(820px, calc(100% - 80px)); margin: 0 auto; }
+  .msg { overflow: hidden; }
+  .u { display: flex; justify-content: flex-end; padding: 10px 0; }
+  .u .bub { max-width: 72%; background: var(--accent-soft); color: var(--text); padding: 14px 20px; border-radius: 22px 22px 6px 22px; font-size: 19px; line-height: 1.5; transform-origin: 100% 100%; }
+  .a { display: flex; gap: 16px; padding: 14px 0 10px; }
+  .av { width: 34px; height: 34px; border-radius: 11px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-ink)); box-shadow: 0 6px 16px -6px var(--accent-mid); }
+  .av svg { width: 18px; height: 18px; }
+  .body { flex: 1; min-width: 0; font-size: 19px; line-height: 1.62; padding-top: 3px; }
+  .body p { margin: 0 0 14px; } .body ul, .body ol { margin: 0 0 14px; padding-left: 26px; } .body li { margin: 4px 0; padding-left: 4px; }
+  .body li::marker { color: var(--accent); }
+  .body h4 { margin: 4px 0 10px; font-size: 21px; }
+  .body b { font-weight: 700; }
+  .body code { font-family: var(--mono); font-size: .86em; background: var(--code); padding: 2px 7px; border-radius: 6px; color: var(--accent-ink); }
+  .body pre { margin: 0 0 14px; background: var(--code); border-radius: 12px; padding: 16px 18px; font-family: var(--mono); font-size: 16px; line-height: 1.55; white-space: pre-wrap; box-shadow: inset 0 0 0 1px var(--line); }
+  .body pre code { background: none; padding: 0; color: var(--text); font-size: 1em; }
+  .think { display: flex; align-items: center; gap: 12px; height: 34px; font-size: 17px; font-weight: 500; }
+  .think .sh { background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 35%, var(--text) 50%, var(--muted) 65%, var(--muted) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dots { display: flex; gap: 5px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: block; }
+  .composer { flex: none; padding: 6px 0 26px; }
+  .box { position: relative; border-radius: 22px; background: var(--win); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -12px rgba(0,0,0,.18); padding: 18px 70px 18px 22px; min-height: 64px; font-size: 19px; line-height: 1.45; }
+  .box.focus { box-shadow: 0 0 0 1.5px var(--accent-mid), 0 0 0 6px var(--accent-soft), 0 10px 30px -12px rgba(0,0,0,.18); }
+  .ph { color: var(--muted); }
+  .send { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--faint); }
+  .send.on { background: var(--accent); box-shadow: 0 6px 16px -4px var(--accent-mid); }
+  .send svg { width: 18px; height: 18px; }
+  .hint { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .tok { transition: none; }
+</style></head>
+<body>
+<script>
+(function () {
+  const S = UI.S;
+  const ui = UI.init({ theme: 'light' });
+  const frame = S.frame !== false;
+  const { win, body } = UI.makeWindow(ui.cam, { width: 1480, height: 900, title: S.title || 'Assistant' });
+  const sidebar = S.sidebar !== false;
+  const history = S.history || ['Plan a product launch', 'Explain vector databases', 'Refactor the auth module', 'Weekend trip ideas', 'SQL query help'];
+  const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5c.6 5.4 3.9 9 10.5 10.5-6.6 1.5-9.9 5.1-10.5 10.5C11.4 17.1 8.1 13.5 1.5 12 8.1 10.5 11.4 6.9 12 1.5z" fill="#fff"/></svg>';
+  const ARROW = (c) => `<svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  body.innerHTML = `<div class="app">
+    ${sidebar ? `<div class="side"><div class="newchat"><b>+</b>New chat</div><h6>Recent</h6>
+      ${history.map((h, i) => `<div class="it ${i === 0 && S.activeHistory !== false ? 'on' : ''}">${UI.esc(h)}</div>`).join('')}
+      <div class="me"><i></i>${UI.esc(S.userName || 'You')}</div></div>` : ''}
+    <div class="main">
+      <div class="head" data-target="header"><div class="model">${UI.esc(S.model || 'Assistant')} <small>${UI.esc(S.badge || 'Pro')}</small></div></div>
+      <div class="view"><div class="thread"><div class="col" id="col"></div></div></div>
+      <div class="composer"><div class="col"><div class="box" id="box" data-target="input"></div>
+      ${S.hint !== false ? `<div class="hint">${UI.esc(S.hint || 'Responses are generated by AI and may contain mistakes.')}</div>` : ''}</div></div>
+    </div></div>`;
+  const col = body.querySelector('#col'), thread = body.querySelector('.thread'), view = body.querySelector('.view');
+  const box = body.querySelector('#box');
+
+  // ---------- markdown-ish parsing into timed tokens ----------
+  function inline(text) {
+    const segs = []; const re = /(\*\*[^*]+\*\*|`[^`]+`)/g; let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) segs.push({ st: '', text: text.slice(last, m.index) });
+      segs.push(m[0][0] === '*' ? { st: 'b', text: m[0].slice(2, -2) } : { st: 'code', text: m[0].slice(1, -1) });
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) segs.push({ st: '', text: text.slice(last) });
+    return segs;
+  }
+  function parse(md) {
+    const blocks = []; const lines = String(md).split('\n'); let para = null, list = null, code = null;
+    const flush = () => { para = null; list = null; };
+    for (const raw of lines) {
+      if (raw.trim().startsWith('```')) {
+        if (code) { code = null; } else { flush(); code = { type: 'pre', segs: [{ st: 'pre', text: '' }] }; blocks.push(code); }
+        continue;
+      }
+      if (code) { code.segs[0].text += (code.segs[0].text ? '\n' : '') + raw; continue; }
+      const line = raw.trim();
+      if (!line) { flush(); continue; }
+      let m;
+      if ((m = line.match(/^#{1,3}\s+(.*)/))) { flush(); blocks.push({ type: 'h4', segs: inline(m[1]) }); continue; }
+      if ((m = line.match(/^([-*•])\s+(.*)/)) || (m = line.match(/^(\d+)[.)]\s+(.*)/))) {
+        const ordered = /\d/.test(m[1]);
+        if (!list || list.ordered !== ordered) { para = null; list = { type: ordered ? 'ol' : 'ul', ordered, items: [] }; blocks.push(list); }
+        list.items.push(inline(m[2])); continue;
+      }
+      list = null;
+      if (para) para.segs.push({ st: '', text: ' ' }, ...inline(line));
+      else { para = { type: 'p', segs: inline(line) }; blocks.push(para); }
+    }
+    return blocks;
+  }
+  // split a segment's text into stream tokens (words + spaces, long words chunked)
+  function tokenize(text) {
+    const out = []; (text.match(/\s+|[^\s]+/g) || []).forEach(w => {
+      if (w.length > 7 && !/\s/.test(w)) { for (let i = 0; i < w.length; i += 5) out.push(w.slice(i, i + 5)); }
+      else out.push(w);
+    });
+    return out;
+  }
+  function timeTokens(blocks, start, tps, seed) {
+    let tt = start, k = 0;
+    const doSegs = segs => segs.forEach(sg => { sg.toks = tokenize(sg.text).map(tx => {
+      const tok = { tx, at: tt }; if (!/^\s+$/.test(tx)) tt += (1 / tps) * (0.6 + 0.8 * mg.rand(seed * 77 + k++)); return tok; }); });
+    blocks.forEach(b => { if (b.items) b.items.forEach(it => { doSegs(it); tt += 0.05; }); else doSegs(b.segs); tt += 0.12; });
+    return tt;
+  }
+  function renderSegs(segs, t) {
+    let html = '';
+    for (const sg of segs) {
+      let s = '';
+      for (const tok of sg.toks) {
+        if (tok.at > t) break;
+        const o = mg.clamp((t - tok.at) / 0.22);
+        s += o >= 1 ? UI.esc(tok.tx) : `<span style="opacity:${(0.15 + 0.85 * o).toFixed(3)}">${UI.esc(tok.tx)}</span>`;
+      }
+      if (!s) continue;
+      html += sg.st === 'b' ? `<b>${s}</b>` : sg.st === 'code' ? `<code>${s}</code>` : s;
+    }
+    return html;
+  }
+  const firstAt = segs => { for (const sg of segs) for (const tok of sg.toks) return tok.at; return Infinity; };
+
+  // ---------- schedule ----------
+  const events = (S.events || S.script || []).map(e => Object.assign({}, e));
+  const CPS = S.typeSpeed || 20;
+  const sched = UI.schedule(events, (ev, st) => {
+    if (ev.type === 'user') {
+      ev._typeEnd = st + UI.typeDur(ev.text || '', ev.typeSpeed || CPS, ev._seed = (events.indexOf(ev) + 3));
+      ev._send = ev._typeEnd + (ev.instant ? 0 : 0.35);
+      if (ev.instant) { ev._typeEnd = st; ev._send = st; }
+      return ev._send - st + 0.55;
+    }
+    if (ev.type === 'assistant') {
+      ev._blocks = parse(ev.text || '');
+      ev._think = ev.think != null ? ev.think : (S.think != null ? S.think : 1.2);
+      const endT = timeTokens(ev._blocks, st + ev._think, ev.speed || S.streamSpeed || 34, events.indexOf(ev) + 9);
+      return endT - st;
+    }
+    if (ev.type === 'pause') return ev.dur || 1;
+    return 0;
+  }, { start: 1.0, gap: 0.45 });
+  const duration = sched.duration;
+  const camCfg = UI.cameraSetup(sched.byId);
+
+  // ---------- render ----------
+  function renderAt(t) {
+    let html = '';
+    events.forEach((ev, i) => {
+      const tid = ev.id ? ` data-target="${UI.esc(ev.id)}"` : '';
+      if (ev.type === 'user' && t >= ev._send) {
+        const p = mg.prog(t, ev._send, 0.5, 'outBack'), q = mg.prog(t, ev._send, 0.32, 'outCubic');
+        const y = mg.lerp(46, 0, mg.prog(t, ev._send, 0.5, 'outCubic'));
+        html += `<div class="msg" data-grow="${q.toFixed(4)}"${tid}><div class="u"><div class="bub" style="opacity:${q};transform:translateY(${y}px) scale(${mg.lerp(.9, 1, p)})">${UI.esc(ev.text)}</div></div></div>`;
+      }
+      if (ev.type === 'assistant' && t >= ev._start) {
+        const enter = mg.prog(t, ev._start, 0.35, 'outCubic');
+        const thinking = t < ev._start + ev._think;
+        let inner;
+        if (thinking) {
+          const sh = ((t - ev._start) * 70) % 300;
+          const dots = [0, 1, 2].map(k => { const y = -4 * Math.max(0, Math.sin((t * 7.5) - k * 0.9)); return `<i style="transform:translateY(${y.toFixed(2)}px);opacity:${(0.45 + 0.55 * Math.max(0, Math.sin(t * 7.5 - k * 0.9))).toFixed(2)}"></i>`; }).join('');
+          inner = `<div class="think"><span class="sh" style="background-position:${300 - sh}% 0">${UI.esc(ev.thinkingLabel || S.thinkingLabel || 'Thinking')}</span><div class="dots">${dots}</div></div>`;
+        } else {
+          inner = ev._blocks.map(b => {
+            if (b.items) {
+              const lis = b.items.filter(it => firstAt(it) <= t).map(it => `<li>${renderSegs(it, t)}</li>`).join('');
+              return lis ? `<${b.type}>${lis}</${b.type}>` : '';
+            }
+            if (firstAt(b.segs) > t) return '';
+            const c = renderSegs(b.segs, t);
+            return b.type === 'pre' ? `<pre><code>${c}</code></pre>` : `<${b.type}>${c}</${b.type}>`;
+          }).join('');
+        }
+        html += `<div class="msg"${tid}><div class="a" style="opacity:${enter};transform:translateY(${mg.lerp(14, 0, enter)}px)"><div class="av">${STAR}</div><div class="body">${inner}</div></div></div>`;
+      }
+    });
+    col.innerHTML = html;
+    // grow newly-sent user messages so the thread glides upward instead of jumping
+    col.querySelectorAll('[data-grow]').forEach(el => { const g = +el.dataset.grow; if (g < 1) el.style.height = (el.scrollHeight * g) + 'px'; });
+
+    // composer
+    let cur = null;
+    for (const ev of events) if (ev.type === 'user' && t >= ev._start && t < ev._send + 0.02) cur = ev;
+    const lastSent = events.filter(e => e.type === 'user' && t >= e._send).pop();
+    if (cur) {
+      const ty = cur.instant ? { str: cur.text, done: true } : UI.typed(t, cur._start, cur.text, cur.typeSpeed || CPS, cur._seed);
+      const caret = UI.blink(t, !ty.done) ? '<span class="caret"></span>' : '<span class="caret" style="opacity:0"></span>';
+      const press = t > cur._send - 0.14 ? 1 - 0.12 * Math.sin(mg.clamp((t - cur._send + 0.14) / 0.16) * Math.PI) : 1;
+      box.className = 'box focus';
+      box.innerHTML = `${UI.esc(ty.str)}${caret}<div class="send ${ty.str ? 'on' : ''}" style="transform:scale(${press})">${ARROW(ty.str ? '#fff' : 'var(--muted)')}</div>`;
+    } else {
+      const pulse = lastSent ? 1 - 0.1 * Math.sin(mg.clamp((t - lastSent._send) / 0.25) * Math.PI) : 1;
+      box.className = 'box';
+      box.innerHTML = `<span class="ph">${UI.esc(S.placeholder || 'Message Assistant…')}</span><div class="send" style="transform:scale(${pulse})">${ARROW('var(--muted)')}</div>`;
+    }
+  }
+  const measure = () => Math.max(0, thread.scrollHeight - view.clientHeight);
+
+  window.MG = {
+    duration,
+    seek(t) {
+      ui.cam.style.transform = 'none';
+      win.style.transform = 'none';
+      const sc = UI.smoothScroll(t, renderAt, measure);
+      thread.style.transform = `translateY(${-sc}px)`;
+      UI.applyCamera(t, duration, ui.cam, camCfg, name => UI.centerOf(UI.findTarget(win, name === 'last' ? '.msg:last-child' : name)));
+      UI.windowMotion(win, t, duration);
+    }
+  };
+})();
+</script>
+</body></html>

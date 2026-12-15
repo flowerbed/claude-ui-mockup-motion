@@ -1,0 +1,32 @@
+{
+  "template": "chat",
+  "title": "Assistant",
+  "theme": "dark",
+  "accent": "#E3E302",
+  "font": "Poppins",
+  "model": "Assistant",
+  "events": [
+    {
+      "type": "user",
+      "text": "Make an animated chart of my top 5 videos, in my brand yellow"
+    },
+    {
+      "type": "assistant",
+      "id": "a",
+      "think": 1.2,
+      "text": "Done. I used the **data-motion** skill:\n\n- Read your view counts\n- Set the accent to `#E3E302`\n- Checked a still before rendering\n\nYour clip is in `out/top-videos.mp4`"
+    }
+  ],
+  "camera": {
+    "push": 0.04,
+    "moves": [
+      {
+        "at": "a",
+        "offset": 2,
+        "zoom": 1.3,
+        "target": "a",
+        "dur": 1.5
+      }
+    ]
+  }
+}

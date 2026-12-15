@@ -1,0 +1,20 @@
+{
+  "template": "terminal",
+  "theme": "dark",
+  "accent": "#a78bfa",
+  "title": "zsh — ~/my-agent",
+  "prompt": "~/my-agent",
+  "branch": "main",
+  "events": [
+    { "type": "cmd", "text": "npm install" },
+    { "type": "progress", "text": "[dim]resolving[/]", "dur": 1.4 },
+    { "type": "out", "lines": ["[green]added[/] 214 packages in 3s", "[dim]found 0 vulnerabilities[/]"] },
+    { "type": "cmd", "text": "npm run build" },
+    { "type": "spin", "text": "Compiling TypeScript", "done": "Compiled 48 files", "dur": 1.6 },
+    { "type": "spin", "text": "Bundling", "done": "Bundle ready [dim](212 kB)[/]", "dur": 1.2 },
+    { "type": "cmd", "id": "deploy", "text": "agent deploy --prod" },
+    { "type": "spin", "text": "Uploading build", "done": "Uploaded", "dur": 1.4 },
+    { "type": "out", "lines": ["", "[green][bold]✓ Deployed successfully[/][/]", "  [dim]→[/] [cyan]https://my-agent.example.dev[/]"], "interval": 0.12 }
+  ],
+  "camera": { "push": 0.05 }
+}

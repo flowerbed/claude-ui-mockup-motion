@@ -1,0 +1,17 @@
+{
+  "template": "terminal",
+  "theme": "light",
+  "accent": "#2563eb",
+  "frame": true,
+  "title": "Terminal",
+  "prompt": "~/site",
+  "background": { "colors": ["#dbeafe", "#fce7f3"] },
+  "events": [
+    { "type": "cmd", "text": "git status --short" },
+    { "type": "out", "lines": [" [yellow]M[/] src/app.tsx", " [green]A[/] src/agent.ts", " [red]D[/] legacy/old.js"] },
+    { "type": "cmd", "text": "git commit -am \"Add agent\"" },
+    { "type": "out", "lines": ["[dim][main 4f2a9c1][/] Add agent", " 3 files changed, [green]128 insertions(+)[/], [red]42 deletions(-)[/]"] },
+    { "type": "cmd", "text": "git push" },
+    { "type": "spin", "text": "Pushing to origin", "done": "Pushed to [accent]origin/main[/]", "dur": 1.4 }
+  ]
+}

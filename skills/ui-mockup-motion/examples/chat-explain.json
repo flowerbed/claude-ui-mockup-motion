@@ -1,0 +1,13 @@
+{
+  "template": "chat",
+  "title": "Assistant",
+  "theme": "light",
+  "accent": "#6d5efc",
+  "model": "Assistant",
+  "badge": "Pro",
+  "events": [
+    { "type": "user", "text": "What's the difference between RAG and fine-tuning?" },
+    { "type": "assistant", "id": "answer", "think": 1.4, "text": "Great question! They solve **different problems**:\n\n- **RAG** fetches relevant documents at query time and adds them to the prompt.\n- **Fine-tuning** changes the model's weights so it learns a style or task.\n\nRule of thumb: use RAG for `fresh knowledge`, fine-tuning for `behaviour`." }
+  ],
+  "camera": { "push": 0.04, "moves": [ { "at": "answer", "offset": 2.2, "zoom": 1.35, "target": "answer", "dur": 1.6 } ] }
+}

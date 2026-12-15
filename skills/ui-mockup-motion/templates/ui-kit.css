@@ -1,0 +1,32 @@
+/* ui-kit.css — shared look for every ui-mockup-motion template */
+:root {
+  --accent: #6d5efc;
+  --font: Inter, "SF Pro Display", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+:root[data-theme="light"] {
+  --win: #ffffff; --win2: #f7f7f9; --chrome: #f2f3f6; --line: rgba(15, 23, 42, .085);
+  --text: #0f1729; --muted: #6b7385; --faint: #eceef3; --faint2: #f4f5f8; --code: #f1f2f6;
+  --shadow: 0 60px 120px -30px rgba(20, 24, 60, .38), 0 24px 48px -24px rgba(20, 24, 60, .25);
+}
+:root[data-theme="dark"] {
+  --win: #15171c; --win2: #1b1e24; --chrome: #1d2027; --line: rgba(255, 255, 255, .075);
+  --text: #eef0f5; --muted: #8d95a6; --faint: #262a33; --faint2: #20232a; --code: #23262e;
+  --shadow: 0 60px 120px -30px rgba(0, 0, 0, .75), 0 24px 48px -24px rgba(0, 0, 0, .6);
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent;
+  font-family: var(--font); -webkit-font-smoothing: antialiased; color: var(--text); }
+* { box-sizing: border-box; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--stage, #eef0f6); }
+#cam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.win { position: absolute; border-radius: 16px; background: var(--win); overflow: hidden;
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); transform-origin: 50% 60%; display: flex; flex-direction: column; }
+.win.noframe { border-radius: 14px; }
+.titlebar { height: 46px; flex: none; display: flex; align-items: center; padding: 0 18px; gap: 14px;
+  background: var(--chrome); border-bottom: 1px solid var(--line); position: relative; }
+.lights { display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+.titlebar .ttl { position: absolute; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 600;
+  color: var(--muted); pointer-events: none; letter-spacing: .01em; }
+.caret { display: inline-block; width: 2px; height: 1.15em; background: var(--accent); vertical-align: -0.2em; margin-left: 1px; border-radius: 1px; }

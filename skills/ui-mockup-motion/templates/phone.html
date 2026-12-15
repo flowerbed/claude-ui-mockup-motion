@@ -1,0 +1,192 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="ui-kit.css">
+<script src="mg.js"></script>
+<script src="ui-kit.js"></script>
+<style>
+  .phone { position: absolute; width: 428px; height: 892px; border-radius: 70px; background: #0b0b0e; padding: 14px;
+    box-shadow: var(--shadow), inset 0 0 0 2px #2a2b31, inset 0 0 0 5px #0b0b0e, inset 0 0 0 6px #3a3b42; transform-origin: 50% 55%; }
+:root[data-theme="dark"] .phone { box-shadow: var(--shadow), 0 0 0 1.5px rgba(255,255,255,.14), inset 0 0 0 2px #2a2b31, inset 0 0 0 5px #0b0b0e, inset 0 0 0 6px #3a3b42; }
+  .phone.noframe { background: none; padding: 0; box-shadow: var(--shadow); border-radius: 54px; width: 400px; height: 864px; }
+  .btn-side { position: absolute; width: 4px; border-radius: 2px; background: #2a2b31; }
+  .screen { position: relative; width: 400px; height: 864px; border-radius: 56px; overflow: hidden; background: #000; }
+  .phone.noframe .screen { border-radius: 54px; }
+  .island { position: absolute; top: 12px; left: 50%; width: 122px; height: 36px; margin-left: -61px; border-radius: 20px; background: #000; z-index: 30; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 46px; font-weight: 650; font-size: 17px; z-index: 25; }
+  .status .ic { display: flex; gap: 6px; align-items: center; }
+  .layer { position: absolute; inset: 0; }
+  .wall { position: absolute; inset: -40px; }
+  .lock { color: #fff; text-align: center; }
+  .lock .date { position: absolute; top: 96px; left: 0; right: 0; font-size: 19px; font-weight: 600; opacity: .9; }
+  .lock .clock { position: absolute; top: 116px; left: 0; right: 0; font-size: 104px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .notif { position: absolute; left: 12px; right: 12px; height: 92px; border-radius: 24px; padding: 14px 16px; display: flex; gap: 12px;
+    background: rgba(250, 250, 252, .72); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    color: #111; text-align: left; box-shadow: 0 10px 30px -14px rgba(0,0,0,.45); transform-origin: 50% 0; }
+  :root[data-theme="dark"] .notif { background: rgba(40, 40, 46, .7); color: #f3f3f6; }
+  .notif .ai { width: 40px; height: 40px; border-radius: 11px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 19px; margin-top: 4px; }
+  .notif .nb { flex: 1; min-width: 0; }
+  .notif .top { display: flex; justify-content: space-between; font-size: 15.5px; } .notif .top b { font-weight: 650; } .notif .top span { opacity: .55; font-size: 14px; }
+  .notif .bd { font-size: 15.5px; line-height: 1.3; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lockbar { position: absolute; bottom: 46px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 50px; }
+  .lockbar i { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); display: block; }
+  .home { position: absolute; bottom: 9px; left: 50%; width: 140px; margin-left: -70px; height: 5px; border-radius: 3px; z-index: 26; }
+  .app { background: var(--win); color: var(--text); }
+  .app .hd { padding: 70px 22px 8px; } .app .hd h1 { margin: 0; font-size: 34px; letter-spacing: -.02em; } .app .hd p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .search { margin: 10px 18px 6px; height: 40px; border-radius: 12px; background: var(--faint); display: flex; align-items: center; padding: 0 14px; color: var(--muted); font-size: 16px; }
+  .row { display: flex; gap: 13px; padding: 13px 18px; position: relative; }
+  .row + .row::before { content: ''; position: absolute; top: 0; left: 74px; right: 0; height: 1px; background: var(--line); }
+  .row .av { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .row .rb { flex: 1; min-width: 0; } .row .rt { display: flex; justify-content: space-between; align-items: baseline; }
+  .row .rt b { font-size: 16.5px; } .row .rt span { font-size: 13.5px; color: var(--muted); }
+  .row .rx { font-size: 15px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .row .dot { position: absolute; left: 6px; top: 32px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .detail { background: var(--win); color: var(--text); padding: 64px 22px 0; }
+  .detail .back { color: var(--accent); font-size: 17px; font-weight: 500; margin-bottom: 22px; }
+  .detail h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 6px; } .detail .meta { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
+  .detail p { font-size: 17px; line-height: 1.55; margin: 0 0 16px; }
+  .detail .cta { margin-top: 10px; height: 52px; border-radius: 16px; background: var(--accent); color: #fff; font-weight: 650; display: grid; place-items: center; font-size: 17px; box-shadow: 0 10px 24px -10px var(--accent-mid); }
+  .banner .notif { background: rgba(250,250,252,.94); }
+  :root[data-theme="dark"] .banner .notif { background: rgba(44,44,50,.95); }
+  .banner { position: absolute; left: 10px; right: 10px; top: 0; z-index: 28; }
+  .touch { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(120,120,130,.28); box-shadow: 0 0 0 2px rgba(255,255,255,.8), 0 4px 14px rgba(0,0,0,.25); z-index: 40; }
+  .caption { position: absolute; width: 620px; color: var(--text); }
+  .caption .k { font-size: 18px; font-weight: 700; color: var(--accent-ink); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 18px; }
+  .caption h1 { font-size: 64px; line-height: 1.05; letter-spacing: -.03em; margin: 0 0 20px; } .caption p { font-size: 24px; line-height: 1.5; color: var(--muted); margin: 0; }
+</style></head>
+<body>
+<script>
+(function () {
+  const S = UI.S;
+  const ui = UI.init({ theme: 'light' });
+  const esc = UI.esc, W = UI.W, H = UI.H;
+  const frame = S.frame !== false;
+  const caption = S.caption;
+  const phone = document.createElement('div'); phone.className = 'phone' + (frame ? '' : ' noframe'); phone.dataset.target = 'phone';
+  const PW = frame ? 428 : 400, PH = frame ? 892 : 864;
+  const scale = S.scale || (H * 0.88) / PH;
+  const cx = caption ? W * 0.66 : W / 2;
+  Object.assign(phone.style, { left: (cx - PW / 2) + 'px', top: (H - PH) / 2 + 'px' });
+  phone.innerHTML = `${frame ? '<i class="btn-side" style="left:-4px;top:180px;height:34px"></i><i class="btn-side" style="left:-4px;top:236px;height:64px"></i><i class="btn-side" style="left:-4px;top:312px;height:64px"></i><i class="btn-side" style="right:-4px;top:260px;height:100px"></i>' : ''}
+    <div class="screen" id="screen"></div>`;
+  ui.cam.appendChild(phone);
+  let capEl = null;
+  if (caption) {
+    capEl = document.createElement('div'); capEl.className = 'caption';
+    capEl.innerHTML = `${caption.kicker ? `<div class="k">${esc(caption.kicker)}</div>` : ''}<h1>${esc(caption.title || '')}</h1>${caption.text ? `<p>${esc(caption.text)}</p>` : ''}`;
+    ui.cam.appendChild(capEl);
+    Object.assign(capEl.style, { left: (W * 0.08) + 'px', top: '0px' });
+  }
+  const screen = phone.querySelector('#screen');
+  const accent = ui.accent;
+  const palette = [accent, '#34c759', '#ff9f0a', '#0a84ff', '#ff375f', '#5e5ce6', '#30b0c7'];
+  const colorFor = (name, i) => { let h = 0; for (const c of String(name || i)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return palette[h % palette.length]; };
+  const wallpaper = S.wallpaper || `radial-gradient(70% 50% at 20% 15%, ${UI.mix(accent, '#ffffff', .35)}, transparent 70%), radial-gradient(70% 60% at 90% 70%, ${UI.mix(accent, '#ff6aa2', .55)}, transparent 70%), radial-gradient(80% 60% at 10% 100%, ${UI.mix(accent, '#22d3ee', .5)}, transparent 70%), linear-gradient(160deg, ${UI.mix(accent, '#000000', .25)}, ${UI.mix(accent, '#000000', .65)})`;
+  const app = Object.assign({ title: 'Inbox', subtitle: '', items: [] }, S.app || {});
+
+  const ICONS = (c) => `<span class="ic"><svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="${c}"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="${c}"/><rect x="10" y="3" width="3" height="9" rx="1" fill="${c}"/><rect x="15" y="0" width="3" height="12" rx="1" fill="${c}"/></svg>
+    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 11.5l2.6-3a3.6 3.6 0 0 0-5.2 0zM3.4 6.1a7.3 7.3 0 0 1 10.2 0l1.6-1.8a9.8 9.8 0 0 0-13.4 0zM.2 2.6l-.2.2 1.6 1.8a10.4 10.4 0 0 1 13.8 0L17 2.8A12.8 12.8 0 0 0 .2 2.6z" fill="${c}"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="${c}" opacity=".4"/><rect x="2.5" y="2.5" width="17" height="8" rx="2" fill="${c}"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="${c}" opacity=".5"/></svg></span>`;
+
+  // ---------- schedule ----------
+  const events = (S.events || S.script || []).map(e => Object.assign({}, e));
+  let unlockAt = S.unlocked ? -10 : Infinity; const notifs = []; const taps = []; let detail = null;
+  const sched = UI.schedule(events, (ev, st) => {
+    if (ev.type === 'notify') { ev._lock = st < unlockAt; notifs.push(ev); return ev.dur != null ? ev.dur : 0.9; }
+    if (ev.type === 'unlock') { unlockAt = Math.min(unlockAt, st); return 1.0; }
+    if (ev.type === 'tap') { taps.push(ev); if (ev.open) { detail = { at: st + 0.35, ev }; return 1.1; } return 0.6; }
+    if (ev.type === 'back') { if (detail) detail.backAt = st; return 0.7; }
+    if (ev.type === 'pause') return ev.dur || 1;
+    return 0;
+  }, { start: 1.1, gap: 0.6 });
+  const duration = sched.duration;
+  const camCfg = UI.cameraSetup(sched.byId);
+
+  function notifHTML(n, extra = '') {
+    const c = n.color || colorFor(n.app);
+    return `<div class="notif" ${n.id ? `data-target="${esc(n.id)}"` : ''} style="${extra}"><div class="ai" style="background:${c}">${esc(n.icon || (n.app || 'A')[0].toUpperCase())}</div>
+      <div class="nb"><div class="top"><b>${esc(n.title || n.app || '')}</b><span>${esc(n.time || 'now')}</span></div><div class="bd">${esc(n.body || n.text || '')}</div></div></div>`;
+  }
+
+  window.MG = {
+    duration,
+    seek(t) {
+      ui.cam.style.transform = 'none'; phone.style.transform = `scale(${scale})`; phone.style.filter = 'none';
+      const u = mg.prog(t, unlockAt, 0.75, 'inOutCubic');
+      const dk = ui.theme === 'dark';
+      let html = '';
+      // --- lock screen ---
+      if (u < 1) {
+        const lockNotifs = notifs.filter(n => n._lock && t >= n._start);
+        let cards = '';
+        lockNotifs.forEach((n, k) => {
+          let j = 0; for (let m = k + 1; m < lockNotifs.length; m++) j += mg.prog(t, lockNotifs[m]._start, 0.55, 'outCubic');
+          const e = mg.clamp(mg.spring(t, n._start, 14, 7)), o = mg.prog(t, n._start, 0.3);
+          const stackJ = Math.max(0, j - 3);
+          const y = 300 + Math.min(j, 3) * 102 + stackJ * 12 + (1 - e) * -40;
+          const sc = mg.lerp(0.86, 1, e) * (1 - 0.05 * stackJ);
+          const op = o * (1 - mg.clamp(stackJ * 0.45));
+          cards += notifHTML(n, `top:${y}px;transform:scale(${sc});opacity:${op};z-index:${100 - Math.round(j)}`);
+        });
+        html += `<div class="layer lock" style="transform:translateY(${-u * 864}px);opacity:${1 - u * 0.6}">
+          <div class="wall" style="background:${wallpaper};transform:scale(${1 + 0.04 * Math.sin(t * 0.3)})"></div>
+          <div class="date">${esc(S.date || 'Tuesday, 9 December')}</div><div class="clock">${esc(S.time || '9:41')}</div>
+          ${cards}<div class="lockbar"><i></i><i></i></div></div>`;
+      }
+      // --- app screen ---
+      if (u > 0) {
+        const items = app.items.map((it, k) => {
+          const p = mg.prog(t, unlockAt + 0.35 + k * 0.08, 0.55, 'outCubic');
+          const tap = taps.find(tp => (tp.target === 'item-' + k || tp.target === k || tp.target === it.id) && t >= tp._start && t < tp._start + 0.7);
+          const hl = tap ? Math.sin(mg.clamp((t - tap._start) / 0.7) * Math.PI) : 0;
+          return `<div class="row" data-target="${esc(it.id || 'item-' + k)}" style="opacity:${p};transform:translateY(${(1 - p) * 30}px);background:rgba(127,127,140,${(hl * 0.16).toFixed(3)})">
+            ${it.unread ? '<i class="dot"></i>' : ''}<div class="av" style="background:${it.color || colorFor(it.title, k)}">${esc(it.icon || (it.title || '?')[0].toUpperCase())}</div>
+            <div class="rb"><div class="rt"><b>${esc(it.title || '')}</b><span>${esc(it.time || '')}</span></div><div class="rx">${esc(it.text || '')}</div></div></div>`;
+        }).join('');
+        const dIn = detail ? mg.prog(t, detail.at, 0.55, 'inOutCubic') * (detail.backAt ? 1 - mg.prog(t, detail.backAt, 0.5, 'inOutCubic') : 1) : 0;
+        html += `<div class="layer app" style="opacity:${mg.clamp(u * 3)};transform:scale(${mg.lerp(0.9, 1, u)}) translateX(${-dIn * 120}px)">
+          <div class="hd"><h1>${esc(app.title)}</h1>${app.subtitle ? `<p>${esc(app.subtitle)}</p>` : ''}</div>
+          ${app.search !== false ? `<div class="search">${esc(app.searchPlaceholder || 'Search')}</div>` : ''}${items}</div>`;
+        if (dIn > 0) {
+          const d = detail.ev.open;
+          html += `<div class="layer detail" data-target="detail" style="transform:translateX(${(1 - dIn) * 100}%);box-shadow:-20px 0 40px rgba(0,0,0,${0.2 * dIn})">
+            <div class="back">‹ ${esc(app.title)}</div><h2>${esc(d.title || '')}</h2>${d.meta ? `<div class="meta">${esc(d.meta)}</div>` : ''}
+            ${[].concat(d.text || []).map(p => `<p>${esc(p)}</p>`).join('')}${d.button ? `<div class="cta" data-target="detail-button">${esc(d.button)}</div>` : ''}</div>`;
+        }
+        // banners while unlocked
+        notifs.filter(n => !n._lock && t >= n._start && t < n._start + (n.hold || 2.8) + 0.6).forEach(n => {
+          const i = mg.clamp(mg.spring(t, n._start, 12, 7)), o = mg.prog(t, n._start + (n.hold || 2.8), 0.5, 'inCubic');
+          html += `<div class="banner" style="transform:translateY(${mg.lerp(-130, 52, i) - o * 190}px)">${notifHTML(n, 'position:relative;left:0;right:0;width:auto')}</div>`;
+        });
+      }
+      // touches
+      taps.forEach(tp => {
+        const k = (t - tp._start) / 0.6; if (k < 0 || k > 1) return;
+        html += `<div class="touch" data-touch="${esc(String(tp.target))}" style="opacity:${Math.sin(k * Math.PI)};transform:scale(${mg.lerp(0.7, 1.05, mg.ease.outCubic(k))})"></div>`;
+      });
+      const light = u < 0.5;
+      const sc = light ? '#fff' : (dk ? '#fff' : '#000');
+      html += `<div class="status" style="color:${sc}"><span>${esc(S.time || '9:41')}</span>${ICONS(sc)}</div><div class="island"></div><div class="home" style="background:${light ? 'rgba(255,255,255,.85)' : (dk ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.8)')}"></div>`;
+      screen.innerHTML = html;
+      // place touch dots on their targets
+      screen.querySelectorAll('.touch').forEach(el => {
+        const tg = el.dataset.touch; const target = UI.findTarget(screen, /^\d+$/.test(tg) ? 'item-' + tg : tg);
+        if (!target) { el.remove(); return; }
+        const r = target.getBoundingClientRect(), s = screen.getBoundingClientRect();
+        el.style.left = (r.left - s.left + r.width * 0.45) + 'px'; el.style.top = (r.top - s.top + r.height * 0.5) + 'px';
+      });
+      // phone buzz on lock-screen notifications
+      let buzz = 0;
+      notifs.forEach(n => { const d = t - n._start; if (d > 0 && d < 0.6) buzz += Math.sin(d * 70) * Math.exp(-d * 9) * 1.4; });
+      if (capEl) {
+        capEl.style.top = (H / 2 - capEl.offsetHeight / 2) + 'px';
+        const p = mg.prog(t, 0.3, 0.9, 'outCubic'), q = S.hold ? 0 : mg.prog(t, duration - 0.7, 0.6, 'inCubic');
+        capEl.style.opacity = p * (1 - q); capEl.style.transform = `translateX(${(1 - p) * -40 + q * -30}px)`;
+      }
+      UI.applyCamera(t, duration, ui.cam, camCfg, name => UI.centerOf(UI.findTarget(document.body, name)));
+      UI.windowMotion(phone, t, duration, scale);
+      phone.style.transform += ` rotate(${buzz.toFixed(3)}deg)`;
+    }
+  };
+})();
+</script>
+</body></html>

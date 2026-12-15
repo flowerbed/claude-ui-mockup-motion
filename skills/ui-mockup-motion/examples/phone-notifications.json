@@ -1,0 +1,27 @@
+{
+  "template": "phone",
+  "theme": "light",
+  "accent": "#7c5cff",
+  "time": "9:41",
+  "date": "Tuesday, 9 December",
+  "caption": { "kicker": "Step 3", "title": "Your agent works while you sleep", "text": "It triages email, books meetings and pings you only when it matters." },
+  "app": {
+    "title": "Agent",
+    "subtitle": "3 tasks completed overnight",
+    "items": [
+      { "title": "Inbox triaged", "text": "42 emails sorted, 3 need your reply.", "time": "6:02", "unread": true },
+      { "title": "Meeting booked", "text": "Design review moved to Thursday 2pm with Alex.", "time": "6:15", "unread": true },
+      { "title": "Report drafted", "text": "Weekly metrics summary is ready to review.", "time": "7:30" },
+      { "title": "Flights tracked", "text": "Price dropped by 18% for your Lisbon trip.", "time": "8:10" }
+    ]
+  },
+  "events": [
+    { "type": "notify", "app": "Agent", "title": "Inbox triaged", "body": "42 emails sorted. 3 need your reply." },
+    { "type": "notify", "app": "Calendar", "title": "Meeting moved", "body": "Design review is now Thursday at 2pm." },
+    { "type": "notify", "app": "Agent", "title": "Report ready", "body": "Your weekly metrics summary is drafted." },
+    { "type": "pause", "dur": 0.6 },
+    { "type": "unlock" },
+    { "type": "tap", "id": "open", "target": "item-1", "open": { "title": "Meeting booked", "meta": "Today · 6:15 AM", "text": ["I moved the design review to Thursday at 2pm because Alex is travelling on Wednesday.", "Everyone has accepted the new invite."], "button": "View calendar" } },
+    { "type": "pause", "dur": 0.3 }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "template": "phone",
+  "theme": "dark",
+  "accent": "#22c55e",
+  "unlocked": true,
+  "background": { "colors": ["#052e16", "#0b1020"] },
+  "app": {
+    "title": "Builds",
+    "subtitle": "All systems normal",
+    "items": [
+      { "title": "web-app", "text": "Deployed to production · 2m ago", "time": "9:39", "color": "#22c55e" },
+      { "title": "api-server", "text": "Tests passing · 214 of 214", "time": "9:31", "color": "#0a84ff" },
+      { "title": "mobile", "text": "Waiting for review", "time": "8:58", "color": "#ff9f0a" }
+    ]
+  },
+  "events": [
+    { "type": "pause", "dur": 1.0 },
+    { "type": "notify", "app": "CI", "title": "Build passed", "body": "web-app #482 deployed in 47s.", "color": "#22c55e", "hold": 2.4 },
+    { "type": "pause", "dur": 2.4 },
+    { "type": "tap", "target": "item-0" }
+  ],
+  "camera": { "push": 0.06 }
+}

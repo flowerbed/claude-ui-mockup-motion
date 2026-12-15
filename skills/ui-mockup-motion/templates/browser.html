@@ -1,0 +1,322 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="ui-kit.css">
+<script src="mg.js"></script>
+<script src="ui-kit.js"></script>
+<style>
+  .tabs { height: 50px; flex: none; display: flex; align-items: flex-end; gap: 18px; padding: 0 16px; background: var(--chrome); }
+  .tabs .lights { align-self: center; margin-right: 6px; }
+  .tab { height: 38px; width: 250px; border-radius: 11px 11px 0 0; background: var(--win); display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13.5px; font-weight: 500; color: var(--text); position: relative; }
+  .tab .fav { width: 16px; height: 16px; border-radius: 5px; background: var(--accent); flex: none; }
+  .tab .fav.spin { background: none; border: 2px solid var(--accent-mid); border-top-color: var(--accent); border-radius: 50%; }
+  .tab span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab .x { color: var(--muted); font-size: 15px; }
+  .plus { align-self: center; color: var(--muted); font-size: 20px; margin-bottom: -6px; }
+  .bar { height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 18px; background: var(--win); border-bottom: 1px solid var(--line); position: relative; }
+  .bar svg { width: 20px; height: 20px; flex: none; }
+  .url { flex: 1; height: 38px; border-radius: 99px; background: var(--faint2); display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 15.5px; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .url.focus { background: var(--win); box-shadow: 0 0 0 2px var(--accent-mid), 0 0 0 6px var(--accent-soft); }
+  .url .host { color: var(--text); } .url .path { color: var(--muted); }
+  .url svg { width: 15px; height: 15px; }
+  .acct { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #22d3ee); flex: none; }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 3px; background: var(--accent); border-radius: 0 3px 3px 0; box-shadow: 0 0 10px var(--accent); }
+  .vp { flex: 1; position: relative; overflow: hidden; background: var(--win); }
+  #page { position: absolute; left: 0; right: 0; top: 0; }
+  #measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
+  /* ---- generic site blocks ---- */
+  .site { color: var(--text); }
+  .blk { padding: 0 72px; }
+  .nav { height: 76px; display: flex; align-items: center; gap: 34px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.01em; margin-right: auto; }
+  .brand i { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent-ink)); display: block; }
+  .nav a { font-size: 15.5px; color: var(--muted); font-weight: 500; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 650; font-size: 16px; box-shadow: 0 8px 20px -8px var(--accent-mid); transform-origin: 50% 50%; }
+  .btn.ghost { background: var(--faint); color: var(--text); box-shadow: none; }
+  .btn.sm { height: 40px; padding: 0 18px; font-size: 15px; }
+  .hero { text-align: center; padding-top: 84px; padding-bottom: 56px; }
+  .hero .eyebrow { display: inline-block; font-size: 13.5px; font-weight: 650; color: var(--accent-ink); background: var(--accent-soft); padding: 6px 14px; border-radius: 99px; margin-bottom: 22px; }
+  .hero h1 { font-size: 60px; line-height: 1.06; letter-spacing: -.03em; margin: 0 auto 20px; max-width: 900px; font-weight: 800; }
+  .hero p { font-size: 21px; line-height: 1.5; color: var(--muted); margin: 0 auto 32px; max-width: 680px; }
+  .hero .row { display: flex; gap: 14px; justify-content: center; }
+  .shot { margin: 56px auto 0; max-width: 1100px; height: 360px; border-radius: 18px; background: var(--faint2); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px rgba(0,0,0,.3); position: relative; overflow: hidden; }
+  .cards { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 22px; padding-top: 30px; padding-bottom: 30px; }
+  .card { border-radius: 18px; padding: 28px; background: var(--win); box-shadow: 0 0 0 1px var(--line), 0 12px 30px -18px rgba(0,0,0,.25); transform-origin: 50% 50%; }
+  .card .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); margin-bottom: 18px; display: grid; place-items: center; }
+  .card .ic i { width: 16px; height: 16px; border-radius: 5px; background: var(--accent); display: block; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; } .card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .sec-title { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 40px 0 6px; }
+  .stats { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 22px; padding-top: 30px; padding-bottom: 30px; }
+  .stat { border-radius: 18px; padding: 26px 28px; background: var(--faint2); }
+  .stat b { display: block; font-size: 44px; letter-spacing: -.03em; color: var(--accent-ink); } .stat span { color: var(--muted); font-size: 15.5px; }
+  .inp { display: flex; gap: 12px; padding-top: 34px; padding-bottom: 24px; max-width: 960px; margin: 0 auto; }
+  .field { flex: 1; height: 56px; border-radius: 14px; background: var(--win); box-shadow: 0 0 0 1px var(--line), 0 6px 20px -12px rgba(0,0,0,.2); display: flex; align-items: center; padding: 0 20px; font-size: 18px; gap: 12px; }
+  .field.focus { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--accent-soft); }
+  .field .ph { color: var(--muted); }
+  .inp .btn { height: 56px; border-radius: 14px; }
+  .text { padding-top: 56px; padding-bottom: 24px; max-width: 900px; }
+  .text h2 { font-size: 32px; letter-spacing: -.02em; margin: 0 0 14px; } .text p { font-size: 18px; line-height: 1.65; color: var(--muted); margin: 0 0 14px; }
+  .sk { height: 14px; border-radius: 7px; background: var(--faint); margin: 12px 0; }
+  .img { margin-top: 24px; margin-bottom: 24px; border-radius: 20px; overflow: hidden; position: relative; }
+  .list { padding-top: 20px; padding-bottom: 20px; }
+  .rowi { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; transform-origin: 50% 50%; }
+  .rowi + .rowi { border-top: 1px solid var(--line); border-radius: 0; }
+  .rowi .av { width: 42px; height: 42px; border-radius: 50%; flex: none; }
+  .rowi .tt { flex: 1; } .rowi .tt b { display: block; font-size: 17px; } .rowi .tt span { font-size: 14.5px; color: var(--muted); }
+  .badge { font-size: 13px; font-weight: 650; padding: 5px 11px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); }
+  .foot { margin-top: 40px; padding-top: 36px; padding-bottom: 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; gap: 30px; }
+  .newtab { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+  .newtab .logo { width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(135deg, var(--accent), var(--accent-ink)); box-shadow: 0 20px 40px -16px var(--accent-mid); }
+  .newtab .sb { width: 620px; height: 54px; border-radius: 99px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px -14px rgba(0,0,0,.25); display: flex; align-items: center; padding: 0 24px; color: var(--muted); font-size: 17px; }
+  .newtab .tiles { display: flex; gap: 22px; } .newtab .tiles i { width: 64px; height: 64px; border-radius: 18px; background: var(--faint2); box-shadow: 0 0 0 1px var(--line); display: block; }
+  #cursor { position: absolute; left: 0; top: 0; z-index: 20; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); transform-origin: 3px 2px; }
+  .ripple { position: absolute; z-index: 19; border-radius: 50%; border: 3px solid var(--accent); background: var(--accent-soft); pointer-events: none; }
+</style></head>
+<body>
+<script>
+(function () {
+  const S = UI.S;
+  const ui = UI.init({ theme: 'light' });
+  const esc = UI.esc;
+  const ICON = {
+    back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reload: '<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  };
+  const pages = S.pages || (S.page ? [{ url: S.url || 'example.com', title: S.tabTitle || S.title, blocks: S.page }] : [{ url: S.url || 'example.com', title: 'Example', blocks: [
+    { kind: 'nav', brand: 'Northwind' }, { kind: 'hero', title: 'Build faster with AI', subtitle: 'A generic demo page.', button: 'Get started' }] }]);
+
+  const tabsHTML = `<div class="lights"><i></i><i></i><i></i></div><div class="tab"><div class="fav" id="fav"></div><span id="tabttl"></span><b class="x">×</b></div><div class="plus">+</div>`;
+  const frame = S.frame !== false;
+  const { win, body } = UI.makeWindow(ui.cam, { width: 1500, height: 900, chrome: false });
+  if (frame) { const tb = document.createElement('div'); tb.className = 'tabs'; tb.innerHTML = tabsHTML; win.insertBefore(tb, body); }
+  body.style.display = 'flex'; body.style.flexDirection = 'column';
+  body.innerHTML = `${frame ? `<div class="bar"><span style="color:var(--muted);display:flex;gap:14px">${ICON.back}${ICON.fwd}${ICON.reload}</span>
+      <div class="url" id="url" data-target="url"></div><span style="color:var(--muted)">${ICON.star}</span><div class="acct"></div><div class="progress" id="prog"></div></div>` : ''}
+    <div class="vp" id="vp"><div id="page"></div><div id="cursor"></div><div class="ripple" id="ripple"></div></div><div id="measure"></div>`;
+  const vp = body.querySelector('#vp'), pageEl = body.querySelector('#page'), urlEl = body.querySelector('#url');
+  const prog = body.querySelector('#prog'), cursorEl = body.querySelector('#cursor'), ripple = body.querySelector('#ripple');
+  const measureEl = body.querySelector('#measure');
+
+  // ---------- block renderer ----------
+  const avColors = ['#f472b6', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa', '#fb7185'];
+  function shotArt(seed) {
+    // abstract dashboard preview: sidebar, chart line, a few cards
+    let bars = ''; for (let i = 0; i < 14; i++) { const h = 40 + 120 * mg.rand(seed * 13 + i); bars += `<i style="position:absolute;bottom:40px;left:${330 + i * 46}px;width:26px;height:${h}px;border-radius:7px 7px 3px 3px;background:${i % 4 === 2 ? 'var(--accent)' : 'var(--accent-mid)'}"></i>`; }
+    return `<div style="position:absolute;left:0;top:0;bottom:0;width:250px;background:var(--win);box-shadow:1px 0 0 var(--line)">${[0, 1, 2, 3, 4].map(i => `<div style="margin:${i ? 14 : 30}px 26px;height:14px;border-radius:7px;width:${120 + 60 * mg.rand(i + seed)}px;background:${i === 1 ? 'var(--accent-soft)' : 'var(--faint)'}"></div>`).join('')}</div>
+      <div style="position:absolute;left:300px;top:36px;right:40px;display:flex;gap:18px">${[0, 1, 2].map(i => `<div style="flex:1;height:84px;border-radius:14px;background:var(--win);box-shadow:0 0 0 1px var(--line);padding:18px"><div style="height:10px;width:60%;border-radius:5px;background:var(--faint)"></div><div style="height:22px;width:40%;margin-top:14px;border-radius:6px;background:${i === 0 ? 'var(--accent)' : 'var(--faint)'}"></div></div>`).join('')}</div>${bars}`;
+  }
+  function imgArt(b, i) {
+    const h = b.height || 320;
+    return `<div class="img" style="height:${h}px;background:radial-gradient(60% 90% at 20% 20%, var(--accent-mid), transparent 70%), radial-gradient(50% 80% at 85% 80%, ${UI.rgba('#22d3ee', .35)}, transparent 70%), var(--faint2)">
+      <i style="position:absolute;width:${h * .55}px;height:${h * .55}px;border-radius:50%;left:58%;top:16%;background:${UI.rgba('#ffffff', .35)};box-shadow:0 0 0 1px ${UI.rgba('#ffffff', .4)}"></i>
+      <i style="position:absolute;width:${h * .3}px;height:${h * .3}px;border-radius:30%;left:24%;top:46%;background:var(--accent);opacity:.8;transform:rotate(18deg)"></i></div>`;
+  }
+  function blockHTML(b, i, st) {
+    const id = b.id ? ` data-target="${esc(b.id)}"` : '';
+    const fv = (name, ph) => { const v = st.inputs[name]; return v ? `<span>${esc(v.str)}${v.caret ? '<span class="caret"></span>' : ''}</span>` : `<span class="ph">${esc(ph)}</span>`; };
+    switch (b.kind) {
+      case 'nav': return `<div class="blk nav"${id}><div class="brand"><i></i>${esc(b.brand || 'Northwind')}</div>${(b.items || ['Product', 'Pricing', 'Docs', 'Blog']).map(x => `<a>${esc(x)}</a>`).join('')}<span class="btn sm" data-target="${esc(b.ctaId || 'nav-cta')}" data-click>${esc(b.cta || 'Sign up')}</span></div>`;
+      case 'hero': return `<div class="blk hero"${id}>${b.eyebrow ? `<div class="eyebrow">${esc(b.eyebrow)}</div>` : ''}<h1>${esc(b.title || '')}</h1>${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ''}
+        <div class="row">${b.button !== false ? `<span class="btn" data-target="${esc(b.buttonId || 'hero-button')}" data-click>${esc(b.button || 'Get started')}</span>` : ''}${b.secondary ? `<span class="btn ghost" data-target="hero-secondary" data-click>${esc(b.secondary)}</span>` : ''}</div>
+        ${b.image ? `<div class="shot" data-target="${esc(b.imageId || 'hero-image')}">${st.skel ? '' : shotArt(i + 3)}</div>` : ''}</div>`;
+      case 'cards': { const items = b.items || []; return `<div class="blk">${b.title ? `<div class="sec-title">${esc(b.title)}</div>` : ''}<div class="cards" style="--n:${b.columns || Math.min(items.length, 3) || 3}"${id}>${items.map((c, k) => `<div class="card" data-target="${esc(c.id || 'card-' + k)}" data-click><div class="ic"><i></i></div><h3>${esc(c.title || '')}</h3><p>${esc(c.text || '')}</p></div>`).join('')}</div></div>`; }
+      case 'stats': { const items = b.items || []; return `<div class="blk stats" style="--n:${items.length || 3}"${id}>${items.map(c => `<div class="stat"><b>${esc(c.value)}</b><span>${esc(c.label)}</span></div>`).join('')}</div>`; }
+      case 'input': case 'search': { const name = b.id || 'input'; const foc = st.inputs[name] && st.inputs[name].focus; return `<div class="blk"><div class="inp"><div class="field ${foc ? 'focus' : ''}" data-target="${esc(name)}" data-click>${fv(name, b.placeholder || 'Search…')}</div>${b.button !== false ? `<span class="btn" data-target="${esc(name)}-button" data-click>${esc(b.button || 'Search')}</span>` : ''}</div></div>`; }
+      case 'text': return `<div class="blk"><div class="text"${id}>${b.title ? `<h2>${esc(b.title)}</h2>` : ''}${b.text ? [].concat(b.text).map(p => `<p>${esc(p)}</p>`).join('') : Array.from({ length: b.lines || 4 }, (_, k) => `<div class="sk" style="width:${70 + 30 * mg.rand(k + i * 5)}%"></div>`).join('')}</div></div>`;
+      case 'image': return `<div class="blk"${id}>${imgArt(b, i)}</div>`;
+      case 'list': { const items = b.items || []; return `<div class="blk list"${id}>${b.title ? `<div class="sec-title" style="margin-bottom:14px">${esc(b.title)}</div>` : ''}${items.map((r, k) => `<div class="rowi" data-target="${esc(r.id || 'row-' + k)}" data-click><i class="av" style="background:${avColors[k % avColors.length]}"></i><div class="tt"><b>${esc(r.title || '')}</b><span>${esc(r.text || '')}</span></div>${r.badge ? `<span class="badge">${esc(r.badge)}</span>` : ''}</div>`).join('')}</div>`; }
+      case 'footer': return `<div class="blk"><div class="foot"${id}>${(b.items || ['© 2026 Northwind', 'Privacy', 'Terms', 'Status']).map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`;
+      default: return '';
+    }
+  }
+  const pageHTML = (pg, st) => `<div class="site">${(pg.blocks || []).map((b, i) => `<div class="b" data-bi="${i}">${blockHTML(b, i, st)}</div>`).join('')}</div>`;
+
+  // ---------- measure every page once (target positions in page coordinates) ----------
+  measureEl.style.width = vp.clientWidth + 'px';
+  const fields = new Set();
+  const geo = pages.map(pg => {
+    measureEl.innerHTML = pageHTML(pg, { inputs: {} });
+    const base = measureEl.getBoundingClientRect();
+    const targets = {}, clicks = [];
+    measureEl.querySelectorAll('.field[data-target]').forEach(el => fields.add(el.dataset.target));
+    measureEl.querySelectorAll('[data-target]').forEach(el => {
+      const r = el.getBoundingClientRect();
+      const g = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+      targets[el.dataset.target] = g; if (el.hasAttribute('data-click')) clicks.push(g);
+    });
+    return { targets, clicks, height: measureEl.scrollHeight };
+  });
+  measureEl.innerHTML = '';
+  const VW = vp.clientWidth, VH = vp.clientHeight;
+
+  // ---------- schedule (sequential state: page, scroll, cursor) ----------
+  const events = (S.events || S.script || []).map(e => Object.assign({}, e));
+  const CPS = S.typeSpeed || 16;
+  const LOAD = 1.0;
+  const st0 = { page: events.some(e => e.type === 'url') && S.startBlank !== false && !S.url ? -1 : 0,
+    scroll: 0, cursor: S.cursorStart ? [S.cursorStart[0] * VW, S.cursorStart[1] * VH] : [VW * 0.62, VH * 0.72] };
+  if (S.startBlank === true) st0.page = -1;
+  let page = st0.page, scroll = st0.scroll, cur = st0.cursor.slice(), urlPage = page;
+  const loads = [{ at: -10, page }];           // page loads over time
+  const scrolls = [];                          // {at, dur, from, to}
+  const moves = [];                            // {at, dur, from, to}
+  const clicksT = [];                          // {at, pos, target}
+  const typings = [];                          // {start, text, target, cps, seed, page, end}
+  const urlTyping = [];                        // {start, text, enter, page}
+  let firstCursor = Infinity, lastClickTarget = null;
+  const maxScroll = p => p < 0 ? 0 : Math.max(0, geo[p].height - VH);
+  const tpos = (name) => {
+    if (Array.isArray(name)) return [name[0] * VW, name[1] * VH];
+    const g = page >= 0 && geo[page].targets[name];
+    if (!g) return null;
+    return [g.x + g.w * 0.5, g.y + g.h * 0.55 - scroll];
+  };
+  const moveDur = (a, b) => 0.45 + Math.min(0.6, Math.hypot(b[0] - a[0], b[1] - a[1]) / 1600);
+  function load(at, p) { loads.push({ at, page: p }); page = p; scroll = 0; }
+  const sched = UI.schedule(events, (ev, st) => {
+    const seed = events.indexOf(ev) + 5;
+    if (ev.type === 'url') {
+      const p = ev.page != null ? ev.page : Math.min(pages.length - 1, page + 1);
+      const text = ev.text || pages[p].url;
+      const d = UI.typeDur(text, ev.typeSpeed || CPS, seed);
+      urlTyping.push({ start: st, text, enter: st + d + 0.3, page: p, seed, cps: ev.typeSpeed || CPS });
+      load(st + d + 0.3 + 0.45, p);
+      return d + 0.3 + LOAD;
+    }
+    if (ev.type === 'move' || ev.type === 'click' || ev.type === 'hover') {
+      let t = st;
+      const to = ev.to || ev.target ? tpos(ev.to || ev.target) : null;
+      if (to) {
+        if (ev.offset) { to[0] += ev.offset[0]; to[1] += ev.offset[1]; }
+        const d = ev.dur || moveDur(cur, to);
+        moves.push({ at: t, dur: d, from: cur.slice(), to: to.slice(), bend: ev.bend });
+        firstCursor = Math.min(firstCursor, t); cur = to; t += d + (ev.type === 'click' ? 0.12 : 0);
+      }
+      if (ev.type !== 'click') return t - st + (ev.type === 'hover' ? (ev.hold || 0.6) : 0);
+      firstCursor = Math.min(firstCursor, t - 0.3);
+      clicksT.push({ at: t, pos: cur.slice(), target: ev.target, page }); if (ev.target) lastClickTarget = ev.target;
+      t += 0.35;
+      if (ev.navigate != null) { load(t + 0.45, ev.navigate); urlPage = ev.navigate; t += LOAD; }
+      if (ev.focus !== false && ev.target && /input|search|field/i.test(ev.target)) { /* focusing handled by type */ }
+      return t - st;
+    }
+    if (ev.type === 'scroll') {
+      const to = mg.clamp(ev.to != null ? ev.to : scroll + (ev.by != null ? ev.by : 400), 0, maxScroll(page));
+      const d = ev.dur || 1.1;
+      scrolls.push({ at: st, dur: d, from: scroll, to, page }); scroll = to;
+      return d;
+    }
+    if (ev.type === 'type') {
+      const d = UI.typeDur(ev.text || '', ev.typeSpeed || CPS, seed);
+      typings.push({ start: st, end: st + d, text: ev.text || '', target: ev.target || lastClickTarget || 'input', cps: ev.typeSpeed || CPS, seed, page });
+      return d + 0.25;
+    }
+    if (ev.type === 'pause') return ev.dur || 1;
+    return 0;
+  }, { start: 1.0, gap: 0.35 });
+  const duration = sched.duration;
+  const camCfg = UI.cameraSetup(sched.byId);
+
+  // ---------- time queries ----------
+  const loadAt = t => { let L = loads[0]; for (const l of loads) if (t >= l.at) L = l; return L; };
+  const prevLoad = L => { const i = loads.indexOf(L); return i > 0 ? loads[i - 1] : null; };
+  const scrollAt = t => { let s = 0; const L = loadAt(t);
+    for (const sc of scrolls) { if (sc.at < L.at) continue; if (t >= sc.at) s = mg.lerp(sc.from, sc.to, mg.prog(t, sc.at, sc.dur, 'inOutCubic')); }
+    return s; };
+  const cursorAt = t => { let p = st0.cursor.slice();
+    for (const m of moves) { if (t < m.at) break; const k = mg.prog(t, m.at, m.dur, 'inOutCubic'); p = UI.arcPoint(m.from, m.to, k, m.bend != null ? m.bend : 0.1); }
+    return p; };
+
+  // ---------- render ----------
+  window.MG = {
+    duration,
+    seek(t) {
+      ui.cam.style.transform = 'none'; win.style.transform = 'none';
+      const L = loadAt(t), PL = prevLoad(L);
+      // which page is visible: during the pre-load window keep showing the old page (dimmed)
+      const nextL = loads.find(l => l.at > t);
+      const pendingLoad = nextL && t > nextL.at - 0.45 ? nextL : null; // between "enter" and page arrival
+      const pg = L.page;
+      // inputs typed on this page
+      const inputs = {};
+      for (const ty of typings) {
+        if (ty.page !== pg || ty.start > t || ty.start < L.at) continue;
+        const r = UI.typed(t, ty.start, ty.text, ty.cps, ty.seed);
+        inputs[ty.target] = { str: r.str, caret: UI.blink(t, !r.done), focus: true };
+      }
+      for (const c of clicksT) if (c.page === pg && t >= c.at && c.at >= L.at && fields.has(c.target) && !inputs[c.target]) inputs[c.target] = { str: '', caret: UI.blink(t, false), focus: true };
+      const since = t - L.at;
+      const skel = since < 0.35;
+      if (pg < 0) {
+        pageEl.innerHTML = `<div class="newtab" style="height:${VH}px"><div class="logo"></div><div class="sb">${esc(S.newTabPlaceholder || 'Search or enter address')}</div><div class="tiles"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+      } else {
+        pageEl.innerHTML = pageHTML(pages[pg], { inputs, skel });
+        pageEl.querySelectorAll('.b').forEach((el, i) => {
+          if (L.at < 0) return;
+          const p = mg.prog(t, L.at + 0.07 * i, 0.6, 'outCubic');
+          el.style.opacity = p; el.style.transform = `translateY(${mg.lerp(26, 0, p)}px)`;
+        });
+      }
+      pageEl.style.opacity = pendingLoad ? mg.lerp(1, 0.45, mg.prog(t, pendingLoad.at - 0.45, 0.3)) : 1;
+      pageEl.style.transform = `translateY(${-scrollAt(t)}px)`;
+      // pressed state on clicked elements
+      for (const c of clicksT) {
+        const k = (t - c.at) / 0.22;
+        if (k < 0 || k > 1 || !c.target) continue;
+        const el = UI.findTarget(pageEl, c.target); if (el) el.style.transform = `scale(${1 - 0.05 * Math.sin(k * Math.PI)})`;
+      }
+      // url bar + tab
+      if (urlEl) {
+        const ut = urlTyping.filter(u => t >= u.start && t < u.enter + 0.02).pop();
+        if (ut) {
+          const r = UI.typed(t, ut.start, ut.text, ut.cps, ut.seed);
+          urlEl.className = 'url focus';
+          urlEl.innerHTML = `<span class="host">${esc(r.str)}${UI.blink(t, !r.done) ? '<span class="caret"></span>' : ''}</span>`;
+        } else {
+          const showPage = pendingLoad ? pendingLoad.page : pg;
+          urlEl.className = 'url';
+          if (showPage < 0) urlEl.innerHTML = `<span class="path">${esc(S.newTabPlaceholder || 'Search or enter address')}</span>`;
+          else { const u = pages[showPage].url || ''; const i = u.indexOf('/'); urlEl.innerHTML = `<span style="color:var(--muted)">${ICON.lock}</span><span><span class="host">${esc(i < 0 ? u : u.slice(0, i))}</span><span class="path">${esc(i < 0 ? '' : u.slice(i))}</span></span>`; }
+        }
+        // progress bar
+        const pl = pendingLoad ? pendingLoad : (since < 0.6 && L.at > 0 ? L : null);
+        if (pl) {
+          const a = pl.at - 0.45; const p = t < pl.at ? 0.75 * mg.ease.outCubic(mg.clamp((t - a) / 0.45)) : mg.lerp(0.75, 1, mg.prog(t, pl.at, 0.25));
+          prog.style.width = (p * 100) + '%'; prog.style.opacity = t > pl.at + 0.25 ? 1 - mg.clamp((t - pl.at - 0.25) / 0.3) : 1;
+        } else prog.style.opacity = 0;
+      }
+      const tabTitleEl = win.querySelector('#tabttl'), fav = win.querySelector('#fav');
+      if (tabTitleEl) {
+        const loading = !!pendingLoad;
+        tabTitleEl.textContent = loading ? 'Loading…' : pg < 0 ? 'New Tab' : (pages[pg].title || pages[pg].url);
+        fav.className = 'fav' + (loading ? ' spin' : '');
+        fav.style.transform = loading ? `rotate(${t * 720}deg)` : 'none';
+      }
+      // cursor
+      const show = S.cursor !== false && t >= firstCursor - 0.3;
+      const cp = cursorAt(t);
+      let hand = false;
+      if (pg >= 0) { const sc = scrollAt(t); hand = geo[pg].clicks.some(g => cp[0] >= g.x && cp[0] <= g.x + g.w && cp[1] >= g.y - sc && cp[1] <= g.y - sc + g.h); }
+      const lastClick = clicksT.filter(c => t >= c.at - 0.08).pop();
+      const press = lastClick ? 1 - 0.14 * Math.sin(mg.clamp((t - lastClick.at + 0.08) / 0.22) * Math.PI) : 1;
+      cursorEl.innerHTML = hand ? UI.CURSOR_HAND : UI.CURSOR_ARROW;
+      const off = hand ? [-10, -3] : [-3, -2];
+      cursorEl.style.opacity = show ? mg.clamp((t - firstCursor + 0.3) / 0.3) : 0;
+      cursorEl.style.transform = `translate(${cp[0] + off[0]}px, ${cp[1] + off[1]}px) scale(${press})`;
+      // ripple
+      if (lastClick && t - lastClick.at < 0.6 && t >= lastClick.at) {
+        const k = mg.ease.outCubic((t - lastClick.at) / 0.6), r = mg.lerp(6, 46, k);
+        Object.assign(ripple.style, { display: 'block', left: lastClick.pos[0] - r + 'px', top: lastClick.pos[1] - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: 1 - k });
+      } else ripple.style.display = 'none';
+      UI.applyCamera(t, duration, ui.cam, camCfg, name => {
+        if (name === 'cursor') { const r = vp.getBoundingClientRect(); return [r.left + cp[0], r.top + cp[1]]; }
+        return UI.centerOf(UI.findTarget(win, name));
+      });
+      UI.windowMotion(win, t, duration);
+    }
+  };
+})();
+</script>
+</body></html>
